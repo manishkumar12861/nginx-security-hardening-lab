@@ -28,27 +28,19 @@ jobs:
         run: bash scripts/check.sh http://127.0.0.1:18080
       - name: Runtime security tests
         run: bash scripts/check-runtime.sh http://127.0.0.1:18080
-      - name: Scan backend image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          scan-type: image
-          image-ref: nginx-lab-api:local
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-      - name: Resolve Nginx image
-        id: nginx-image
-        run: echo "ref=$(docker compose config --format json | jq -r ".services.nginx.image")" >> "$GITHUB_OUTPUT"
-      - name: Scan Nginx image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          scan-type: image
-          image-ref: ${{ steps.nginx-image.outputs.ref }}
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+      - name: Scan container images with Trivy
+        env:
+          TRIVY_IMAGE: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-scan" "$RUNNER_TEMP/trivy-cache"
+          docker save nginx-lab-api:local -o "$RUNNER_TEMP/trivy-scan/backend.tar"
+          NGINX_IMAGE=$(docker compose config --format json | jq -r ".services.nginx.image")
+          docker save "$NGINX_IMAGE" -o "$RUNNER_TEMP/trivy-scan/nginx.tar"
+          FAILED=0
+          for img in backend nginx; do
+            docker run --rm -v "$RUNNER_TEMP/trivy-scan:/scan:ro" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$TRIVY_IMAGE" image --input "/scan/$img.tar" --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 || FAILED=1
+          done
+          exit "$FAILED"
       - name: Cleanup
         if: always()
         run: docker compose down

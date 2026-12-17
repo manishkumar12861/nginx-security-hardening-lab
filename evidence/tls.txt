@@ -1,0 +1,35 @@
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 17 Dec 2026 14:20:55 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+{"service": "service-a", "status": "ok"}HTTP/1.1 404 Not Found
+Server: nginx
+Date: Thu, 17 Dec 2026 14:21:10 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+HTTP/1.1 308 Permanent Redirect
+Server: nginx
+Date: Thu, 17 Dec 2026 14:21:21 GMT
+Content-Type: text/html
+Content-Length: 164
+Connection: keep-alive
+Location: https://localhost/
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+     60 200

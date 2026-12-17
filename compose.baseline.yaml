@@ -44,7 +44,7 @@ services:
       - "127.0.0.1:8004:8004"
 
   nginx:
-    image: nginx:stable-alpine
+    image: nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     ports:
       - "127.0.0.1:80:80"
     volumes:

@@ -12,6 +12,13 @@ x-api: &api
   security_opt:
     - no-new-privileges:true
   pids_limit: 64
+  cpus: "0.50"
+  mem_limit: 128m
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
   networks:
     - backend
   healthcheck:
@@ -19,10 +26,11 @@ x-api: &api
       - CMD
       - python
       - -c
-      - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/health', timeout=2).close()"
-    interval: 10s
-    timeout: 3s
-    retries: 3
+      - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/health', timeout=5).close()"
+    interval: 15s
+    timeout: 15s
+    retries: 5
+    start_period: 30s
 
 services:
   service-a:
@@ -46,14 +54,23 @@ services:
       PORT: "8004"
 
   nginx:
-    image: nginx:stable-alpine
+    cpus: "0.50"
+    mem_limit: 128m
+    pids_limit: 128
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    image: nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     ports:
-      - "${NGINX_BIND_IP:-0.0.0.0}:80:80"
+      - "${NGINX_BIND_IP:-0.0.0.0}:${NGINX_HTTP_PORT:-80}:80"
     volumes:
       - ./nginx/hardened.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
       - ./frontend/build:/var/www/app-frontend/build:ro
     depends_on:
       service-a:
@@ -63,8 +80,10 @@ services:
       service-c:
         condition: service_healthy
     networks:
-      - frontend
-      - backend
+      frontend:
+        gw_priority: 1
+      backend:
+        gw_priority: 0
 
 networks:
   frontend:

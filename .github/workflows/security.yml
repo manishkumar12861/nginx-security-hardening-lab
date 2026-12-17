@@ -1,0 +1,54 @@
+name: Security CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  security-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NGINX_BIND_IP: "127.0.0.1"
+      NGINX_HTTP_PORT: "18080"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Generate test fixtures
+        run: bash scripts/create-fixtures.sh
+      - name: Build backend image
+        run: docker build -t nginx-lab-api:local ./services
+      - name: Validate Compose configuration
+        run: docker compose config -q
+      - name: Deploy application
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Validate Nginx
+        run: docker compose exec -T nginx nginx -t
+      - name: HTTP security regression tests
+        run: bash scripts/check.sh http://127.0.0.1:18080
+      - name: Runtime security tests
+        run: bash scripts/check-runtime.sh http://127.0.0.1:18080
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: image
+          image-ref: nginx-lab-api:local
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Resolve Nginx image
+        id: nginx-image
+        run: echo "ref=$(docker compose config --format json | jq -r ".services.nginx.image")" >> "$GITHUB_OUTPUT"
+      - name: Scan Nginx image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: image
+          image-ref: ${{ steps.nginx-image.outputs.ref }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Cleanup
+        if: always()
+        run: docker compose down

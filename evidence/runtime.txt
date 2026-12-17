@@ -1,0 +1,12 @@
+PASS: service-a has no published ports
+PASS: service-b has no published ports
+PASS: service-c has no published ports
+PASS: Port 8002 unreachable
+PASS: Port 8003 unreachable
+PASS: Port 8004 unreachable
+PASS: Internal network enabled
+PASS: Nginx version hidden
+PASS: X-Content-Type-Options
+PASS: X-Frame-Options
+PASS: Referrer-Policy
+PASS: Content-Security-Policy

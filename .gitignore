@@ -1,0 +1,22 @@
+# Generated security test fixtures
+/frontend/build/.env
+/frontend/build/.git/
+/frontend/build/.well-known/
+/services/service-a/.env
+/services/service-a/.git/
+
+*.bak
+*.sql
+*.zip
+*.old
+*.swp
+*~
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated TLS certificates and keys
+/certs/*.key
+/certs/*.pem
+/certs/*.crt

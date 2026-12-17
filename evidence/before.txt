@@ -1,0 +1,245 @@
+BASELINE SECURITY ASSESSMENT
+2026-12-17T18:57:52+05:30
+=== Container Status ===
+NAME                                       IMAGE                 COMMAND                  SERVICE     CREATED         STATUS                   PORTS
+nginx-security-hardening-lab-nginx-1       nginx:stable-alpine   "/docker-entrypoint.…"   nginx       4 minutes ago   Up 4 minutes             127.0.0.1:80->80/tcp
+nginx-security-hardening-lab-service-a-1   nginx-lab-api:local   "python /app/app.py"     service-a   4 minutes ago   Up 4 minutes (healthy)   127.0.0.1:8002->8002/tcp
+nginx-security-hardening-lab-service-b-1   nginx-lab-api:local   "python /app/app.py"     service-b   4 minutes ago   Up 4 minutes (healthy)   127.0.0.1:8003->8003/tcp
+nginx-security-hardening-lab-service-c-1   nginx-lab-api:local   "python /app/app.py"     service-c   4 minutes ago   Up 4 minutes (healthy)   127.0.0.1:8004->8004/tcp
+=== Nginx Configuration ===
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+=== Sensitive File Exposure ===
+
+Testing: /.env
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:11 GMT
+Content-Type: application/octet-stream
+Content-Length: 22
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-16"
+Accept-Ranges: bytes
+
+API_KEY=FAKE_TEST_KEY
+
+Testing: /.git/config
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:12 GMT
+Content-Type: application/octet-stream
+Content-Length: 24
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-18"
+Accept-Ranges: bytes
+
+dummy git configuration
+
+Testing: /config.bak
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:12 GMT
+Content-Type: application/octet-stream
+Content-Length: 12
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-c"
+Accept-Ranges: bytes
+
+demo backup
+
+Testing: /db.sql
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:12 GMT
+Content-Type: application/octet-stream
+Content-Length: 15
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-f"
+Accept-Ranges: bytes
+
+SELECT 'demo';
+
+Testing: /backup.zip
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:12 GMT
+Content-Type: application/zip
+Content-Length: 13
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-d"
+Accept-Ranges: bytes
+
+demo archive
+
+Testing: /index.html~
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:13 GMT
+Content-Type: application/octet-stream
+Content-Length: 10
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-a"
+Accept-Ranges: bytes
+
+old index
+
+Testing: /.config.swp
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:13 GMT
+Content-Type: application/octet-stream
+Content-Length: 15
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-f"
+Accept-Ranges: bytes
+
+demo swap file
+
+Testing: /settings.old
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:13 GMT
+Content-Type: application/octet-stream
+Content-Length: 13
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-d"
+Accept-Ranges: bytes
+
+old settings
+
+Testing: /service-a/.env
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:15 GMT
+Content-Type: application/octet-stream
+Content-Length: 22
+Connection: keep-alive
+Last-Modified: Thu, 17 Dec 2026 13:19:32 GMT
+
+API_KEY=FAKE_TEST_KEY
+
+Testing: /service-a/.git/config
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:15 GMT
+Content-Type: application/octet-stream
+Content-Length: 24
+Connection: keep-alive
+Last-Modified: Thu, 17 Dec 2026 13:19:32 GMT
+
+dummy git configuration
+
+=== URI Normalization ===
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:15 GMT
+Content-Type: application/octet-stream
+Content-Length: 22
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-16"
+Accept-Ranges: bytes
+
+API_KEY=FAKE_TEST_KEY
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:16 GMT
+Content-Type: application/octet-stream
+Content-Length: 22
+Last-Modified: Thu, 17 Dec 2026 13:19:31 GMT
+Connection: keep-alive
+ETag: "6b23e163-16"
+Accept-Ranges: bytes
+
+API_KEY=FAKE_TEST_KEY
+
+=== Nginx Version ===
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:16 GMT
+Content-Type: text/html
+Content-Length: 469
+Last-Modified: Thu, 17 Dec 2026 13:19:01 GMT
+Connection: keep-alive
+ETag: "6b23e145-1d5"
+Accept-Ranges: bytes
+
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100    153 100    153   0      0   1682      0                              0100    153 100    153   0      0   1678      0                              0100    153 100    153   0      0   1674      0                              0
+HTTP/1.1 403 Forbidden
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:16 GMT
+Content-Type: text/html
+Content-Length: 153
+Connection: keep-alive
+
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx/1.30.9</center>
+</body>
+</html>
+
+=== Direct Backend Access ===
+Testing port: 8002
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.16
+Date: Thu, 17 Dec 2026 13:28:17 GMT
+Content-Type: application/json
+Content-Length: 40
+
+{"service": "service-a", "status": "ok"}Testing port: 8003
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.16
+Date: Thu, 17 Dec 2026 13:28:17 GMT
+Content-Type: application/json
+Content-Length: 40
+
+{"service": "service-b", "status": "ok"}Testing port: 8004
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.16
+Date: Thu, 17 Dec 2026 13:28:17 GMT
+Content-Type: application/json
+Content-Length: 40
+
+{"service": "service-c", "status": "ok"}
+=== ACME Challenge ===
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:18 GMT
+Content-Type: application/octet-stream
+Content-Length: 16
+Last-Modified: Thu, 17 Dec 2026 13:19:32 GMT
+Connection: keep-alive
+ETag: "6b23e164-10"
+Accept-Ranges: bytes
+
+demo-acme-token
+
+=== SPA Fallback ===
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0  0    469   0      0   0      0      0      0                              0
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Thu, 17 Dec 2026 13:28:18 GMT
+Content-Type: text/html
+Content-Length: 469
+Last-Modified: Thu, 17 Dec 2026 13:19:01 GMT
+Connection: keep-alive
+ETag: "6b23e145-1d5"
+Accept-Ranges: bytes
+

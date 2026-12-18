@@ -26,6 +26,7 @@ Only Nginx publishes HTTP ports. All backend services use an internal Docker net
 ```bash
 bash scripts/create-fixtures.sh
 docker build -t nginx-lab-api:local ./services
+docker build -t nginx-lab-gateway:local ./nginx
 docker compose up -d --wait
 ```
 

@@ -18,6 +18,8 @@ jobs:
         run: bash scripts/create-fixtures.sh
       - name: Build backend image
         run: docker build -t nginx-lab-api:local ./services
+      - name: Build patched Nginx image
+        run: docker build -t nginx-lab-gateway:local ./nginx
       - name: Validate Compose configuration
         run: docker compose config -q
       - name: Deploy application

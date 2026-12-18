@@ -9,6 +9,7 @@ jobs:
     env:
       NGINX_BIND_IP: "127.0.0.1"
       NGINX_HTTP_PORT: "18080"
+      COMPOSE_FILE: "compose.yaml:compose.gateway-test.yaml"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

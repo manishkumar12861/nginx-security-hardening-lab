@@ -71,18 +71,39 @@ The well-known exception is deliberately restricted to ordinary files. Nested hi
 - Container resource limits and health checks
 - Digest-pinned base images
 
+## Network Isolation and UFW Bypass
+
+I chose an internal Docker network instead of relying solely on UFW. Docker-published ports can bypass ordinary UFW rules because Docker redirects traffic through NAT before normal host firewall filtering.
+
+Only Nginx publishes a host port. Services A, B and C have no host port mappings and are attached exclusively to an internal backend network. Nginx connects to both frontend and backend networks, making it the authorized application entry point.
+
+This removes unnecessary public exposure rather than depending on a firewall to block already published ports. Docker administrators and authorized backend-network peers remain trusted.
+
+Reference: https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw
+
 ## Security Testing
 
-Run the tests with the gateway-test override. It makes service-a serve its dummy `.env`, `.git` and backup files, so the `/service-a/*` checks pass only if Nginx blocks them (in the normal stack the backend would return 404 on its own):
+Run the normal hardened deployment tests:
 
 ```bash
-export COMPOSE_FILE=compose.yaml:compose.gateway-test.yaml   # use ; instead of : on Windows
-docker compose up -d --wait
 bash scripts/check.sh http://127.0.0.1:18080
 bash scripts/check-runtime.sh http://127.0.0.1:18080
 ```
 
-Adjust the URL according to the configured HTTP port.
+To prove Nginx itself blocks sensitive upstream files, enable the local-only gateway test override:
+
+```bash
+docker compose -f compose.yaml -f compose.gateway-test.yaml up -d --wait --force-recreate service-a nginx
+bash scripts/check.sh http://127.0.0.1:18080
+```
+
+The override enables dummy file serving in Service A without publishing its backend port. See the gateway proof evidence for the internal HTTP 200 and gateway HTTP 404 comparison.
+
+Restore the normal secure deployment after testing:
+
+```bash
+docker compose up -d --wait --force-recreate service-a nginx
+```
 
 ## Validation Results
 
@@ -97,13 +118,14 @@ Adjust the URL according to the configured HTTP port.
 | Application health | 200 | 200 |
 | ACME challenge | 200 | 200 |
 
-The local HTTP regression test passed all 18 checks.
+The local HTTP regression test passed all 24 checks.
 
 Evidence:
 
 - [Baseline assessment](evidence/before.txt)
 - [Hardened assessment](evidence/after.txt)
 - [Raw HTTP responses and connectivity evidence](evidence/after-raw.txt)
+- [Independent Nginx upstream blocking proof](evidence/gateway-proof.txt)
 - [HTTPS verification](evidence/tls.txt)
 - [Runtime security verification](evidence/runtime.txt)
 

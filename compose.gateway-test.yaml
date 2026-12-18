@@ -1,4 +1,8 @@
+# Local gateway enforcement test only.
 services:
+  service-a:
+    environment:
+      DEMO_FILES: "1"
   nginx:
     volumes:
       - ./nginx/hardened.conf:/etc/nginx/conf.d/default.conf:ro

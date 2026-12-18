@@ -40,6 +40,22 @@ export NGINX_HTTP_PORT=18080
 docker compose up -d
 ```
 
+## Findings in the Provided Nginx Configuration
+
+| Original problem | Risk | Remediation and rationale |
+|---|---|---|
+| No hidden-file restriction | Secrets and Git metadata could be downloaded | Reject dot-prefixed URI segments with HTTP 404 |
+| No backup extension filtering | Database dumps and backup files could be exposed | Apply case-insensitive extension restrictions |
+| Unrestricted SPA fallback | Sensitive nonexistent paths could return a misleading 200 | Evaluate security restrictions before serving the frontend fallback |
+| Unrestricted proxy paths | Sensitive backend files could be accessed through service routes | Apply common security regex rules to frontend and proxy paths |
+| Nginx version disclosure | Reveals software version information | Disable server tokens in the HTTP context |
+| Direct backend connectivity | Allows clients to bypass the reverse proxy | Remove host port mappings and isolate backend containers |
+| Untrusted forwarded headers | Client-supplied forwarding information may be retained | Replace X-Forwarded-For at the public gateway |
+
+The original configuration also required adaptation for Docker: loopback addresses were replaced with Docker service names because each container has its own network namespace.
+
+The well-known exception is deliberately restricted to ordinary files. Nested hidden files and missing challenge files return 404 instead of the SPA page.
+
 ## Security Controls
 
 - Hidden file and directory restrictions
@@ -57,7 +73,11 @@ docker compose up -d
 
 ## Security Testing
 
+Run the tests with the gateway-test override. It makes service-a serve its dummy `.env`, `.git` and backup files, so the `/service-a/*` checks pass only if Nginx blocks them (in the normal stack the backend would return 404 on its own):
+
 ```bash
+export COMPOSE_FILE=compose.yaml:compose.gateway-test.yaml   # use ; instead of : on Windows
+docker compose up -d --wait
 bash scripts/check.sh http://127.0.0.1:18080
 bash scripts/check-runtime.sh http://127.0.0.1:18080
 ```
@@ -66,7 +86,7 @@ Adjust the URL according to the configured HTTP port.
 
 ## Validation Results
 
-| Security check | Baseline expectation | Hardened local result |
+| Security check | Observed baseline | Hardened local result |
 |---|---|---|
 | Hidden files | Accessible | 404 |
 | Backup files | Accessible | 404 |
@@ -83,6 +103,7 @@ Evidence:
 
 - [Baseline assessment](evidence/before.txt)
 - [Hardened assessment](evidence/after.txt)
+- [Raw HTTP responses and connectivity evidence](evidence/after-raw.txt)
 - [HTTPS verification](evidence/tls.txt)
 - [Runtime security verification](evidence/runtime.txt)
 

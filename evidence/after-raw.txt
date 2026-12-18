@@ -1,0 +1,432 @@
+HARDENED SECURITY ASSESSMENT
+2026-12-18T16:24:33+05:30
+NAME                                       IMAGE                     COMMAND                  SERVICE     CREATED       STATUS                 PORTS
+nginx-security-hardening-lab-nginx-1       nginx-lab-gateway:local   "/docker-entrypoint.…"   nginx       2 hours ago   Up 2 hours             127.0.0.1:18080->80/tcp
+nginx-security-hardening-lab-service-a-1   nginx-lab-api:local       "python /app/app.py"     service-a   2 hours ago   Up 2 hours (healthy)   
+nginx-security-hardening-lab-service-b-1   nginx-lab-api:local       "python /app/app.py"     service-b   2 hours ago   Up 2 hours (healthy)   
+nginx-security-hardening-lab-service-c-1   nginx-lab-api:local       "python /app/app.py"     service-c   2 hours ago   Up 2 hours (healthy)   
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+curl -i --path-as-is http://127.0.0.1:18080/
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:38 GMT
+Content-Type: text/html
+Content-Length: 469
+Last-Modified: Thu, 17 Dec 2026 13:19:01 GMT
+Connection: keep-alive
+ETag: "6b23e145-1d5"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+Accept-Ranges: bytes
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Application Portal</title>
+</head>
+<body>
+    <h1>Application Portal</h1>
+
+    <h2>Backend Services</h2>
+
+    <ul>
+        <li><a href="/service-a/health">Service A</a></li>
+        <li><a href="/service-b/health">Service B</a></li>
+        <li><a href="/service-c/health">Service C</a></li>
+    </ul>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/service-a/health
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:38 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+{"service": "service-a", "status": "ok"}
+
+curl -i --path-as-is http://127.0.0.1:18080/service-b/health
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:39 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+{"service": "service-b", "status": "ok"}
+
+curl -i --path-as-is http://127.0.0.1:18080/service-c/health
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:39 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+{"service": "service-c", "status": "ok"}
+
+curl -i --path-as-is http://127.0.0.1:18080/.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:39 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/.git/config
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:40 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/config.bak
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:40 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/db.sql
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:40 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/backup.zip
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:41 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/settings.old
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:41 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/.config.swp
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:41 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/index.html~
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:41 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/DB.SQL
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:42 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/service-a/.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:42 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/service-a/.git/config
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:44 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/%2eenv
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:44 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/x/../.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:44 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+
+curl -i --path-as-is http://127.0.0.1:18080/.well-known/acme-challenge/demo-token
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:45 GMT
+Content-Type: text/plain
+Content-Length: 16
+Last-Modified: Thu, 17 Dec 2026 13:19:32 GMT
+Connection: keep-alive
+ETag: "6b23e164-10"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+Accept-Ranges: bytes
+
+demo-acme-token
+
+
+curl -i --path-as-is http://127.0.0.1:18080/.well-known/.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:45 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+curl -I http://127.0.0.1:18080/.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:45 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+curl -I http://127.0.0.1:18080/service-a/.env
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Fri, 18 Dec 2026 10:54:45 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+Testing direct backend port 8002
+curl: (7) Failed to connect to 127.0.0.1:8002 after 2241 ms: Could not connect to server
+curl exit code: 7
+Testing direct backend port 8003
+curl: (7) Failed to connect to 127.0.0.1:8003 after 2053 ms: Could not connect to server
+curl exit code: 7
+Testing direct backend port 8004
+curl: (7) Failed to connect to 127.0.0.1:8004 after 2043 ms: Could not connect to server
+curl exit code: 7
